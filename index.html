@@ -3,106 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plausch</title>
+<title>Chatty</title>
 <meta name="description" content="Privater Chat für dich und deine Freunde">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plausch">
-<meta name="theme-color" content="#f0f2f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14162a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Chatty">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{color-scheme:light dark;--bg:#f0f2f8;--panel:#fff;--ink:#1b1f3b;--soft:#5c6180;--line:#dde0ec;--mine:#ffd23f;--mineink:#1b1f3b;--theirs:#fff;--danger:#b3263a;--hover:#e6e9f4}
-@media(prefers-color-scheme:dark){:root{--bg:#14162a;--panel:#1c1f38;--ink:#eef0fb;--soft:#a3a8c8;--line:#30345a;--mine:#ffd23f;--theirs:#282c4e;--danger:#ff8c9b;--hover:#282c4e}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,"Segoe UI",Roboto,sans-serif}
+:root{color-scheme:light dark;--bg:#fff;--fill:#f2f2f4;--press:#e7e7ea;--ink:#1a1b1e;--soft:#686a72;--line:#ececef;--mine:#26282d;--mineink:#fff;--dot:#2f6fed;--danger:#b4232f;--shade:0 8px 40px #0000002e}
+@media(prefers-color-scheme:dark){:root{--bg:#111214;--fill:#212327;--press:#2c2f34;--ink:#f1f1f3;--soft:#a0a2aa;--line:#232529;--mine:#e8e9ec;--mineink:#17181b;--dot:#6f9dff;--danger:#ff8d93;--shade:0 8px 40px #000000a0}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
-:focus-visible{outline:3px solid #5b7cff;outline-offset:2px}
-h1,h2,p{margin:0}
-.btn{min-height:48px;padding:0 12px;white-space:nowrap;border-radius:24px;background:var(--mine);color:var(--mineink);font-weight:700}
-.btn.plain{background:var(--hover);color:var(--ink)}
-.btn:disabled{opacity:.5}
-.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
-.ic:hover{background:var(--hover)}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.field{display:block;width:100%;min-height:48px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
-label{display:block;font-weight:600;margin-bottom:6px}
-.err{color:var(--danger);font-size:15px}.err:empty{display:none}
+:focus-visible{outline:2px solid var(--dot);outline-offset:2px}
+h1,h2,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.02em}b{font-weight:600}
+::placeholder{color:var(--soft);opacity:1}
+.btn{min-height:50px;padding:0 18px;white-space:nowrap;border-radius:25px;background:var(--mine);color:var(--mineink);font-weight:600}
+.btn.plain{background:var(--fill);color:var(--ink)}.btn:active{opacity:.8}.btn:disabled{opacity:.5}
+.ic{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic:active{background:var(--press)}.ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.field{display:block;width:100%;min-height:50px;padding:10px 20px;border-radius:25px;border:1.5px solid transparent;background:var(--fill)}
+.field:focus,#txt:focus{outline:0;border-color:var(--soft)}
+label{display:block;color:var(--soft);font-size:15px;margin:0 0 8px 4px}
+.err{color:var(--danger);font-size:15px;padding-left:4px}.err:empty{display:none}
 .muted{color:var(--soft);font-size:15px}
 #start{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px}
-#start form{width:100%;max-width:360px;display:grid;gap:18px}
-#start h1{font-size:44px;line-height:1;letter-spacing:-.03em}
+#start form{width:100%;max-width:340px;display:grid;gap:20px}
+#start h1{font-size:34px;line-height:1.1}
 #app{position:fixed;left:0;right:0;top:0;height:100dvh;display:flex;flex-direction:column}
-#demo{background:var(--ink);color:var(--bg);font-size:14px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+#demo{color:var(--soft);background:var(--fill);font-size:13px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
 #demo:not([hidden])~.cols header{padding-top:8px}
 .cols{flex:1;min-height:0;display:flex}
 #list,#chat{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
-header{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
-#list header h1{flex:1;font-size:26px;letter-spacing:-.02em;padding-left:8px}
-#rooms{flex:1;overflow:auto;padding:8px}
-.room{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:16px}
-.room:hover,.room[aria-current=true]{background:var(--hover)}
-.room b,.room span.last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+#list header{padding-left:20px;padding-right:12px}#list header h1{flex:1;font-size:28px}
+#chead{border-bottom:1px solid var(--line)}
+#rooms{flex:1;overflow:auto;padding:4px 8px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.room{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:10px 12px;border-radius:22px;flex:none}
+.room:active,.room[aria-current=true]{background:var(--fill)}
+.room b,.room .last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .room .mid{flex:1;min-width:0}.last{color:var(--soft);font-size:15px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--mine);box-shadow:0 0 0 2px var(--ink);flex:none;margin-right:4px}
-.av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;width:32px;height:32px;font-size:14px}
-.room .av{width:48px;height:48px;font-size:19px;border-radius:17px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
-#chat .ttl{flex:1;min-width:0;text-align:left;padding:4px;border-radius:10px;min-height:44px}
-.ttl b,.ttl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.ttl span{font-size:14px;color:var(--soft)}
-#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px}
-.day{text-align:center;color:var(--soft);font-size:14px;font-weight:600;margin:18px 0 10px}
-.m{display:flex;gap:8px;align-items:flex-end;margin-top:2px;max-width:min(86%,620px)}
-.m.first{margin-top:12px}.m .av{visibility:hidden}.m.lastg .av{visibility:visible}
-.m.me{margin-left:auto;flex-direction:row-reverse}.m.me .av{display:none}
+.room.new .last{color:var(--ink)}
+.side{display:grid;justify-items:end;gap:7px;align-self:center;color:var(--soft);font-size:13px;min-width:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--press);color:var(--ink);flex:none;width:36px;height:36px;font-size:15px}
+.room .av{width:50px;height:50px;font-size:18px}
+#chat .ttl{flex:1;min-width:0;text-align:left;padding:2px 6px;border-radius:14px;min-height:44px}
+.ttl b,.ttl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}.ttl span{font-size:13px;color:var(--soft)}
+#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px;display:flex;flex-direction:column}
+.day{text-align:center;color:var(--soft);font-size:13px;margin:20px 0 10px}
+.m{flex:none;display:flex;margin-top:3px;max-width:min(82%,560px);align-self:flex-start}
+.m.first{margin-top:14px}.day+.m{margin-top:0}.m.me{align-self:flex-end}
 .stack{min-width:0;display:flex;flex-direction:column;align-items:flex-start}.me .stack{align-items:flex-end}
-.who{font-size:14px;font-weight:700;margin:0 0 3px 12px}
-.bub{max-width:100%;background:var(--theirs);border-radius:20px;padding:8px 13px;overflow-wrap:anywhere;white-space:pre-wrap;cursor:pointer;text-align:left}
-.lastg .bub{border-bottom-left-radius:6px}.me .bub{background:var(--mine);color:var(--mineink)}.me.lastg .bub{border-radius:20px 20px 6px 20px}
-.bub a{color:inherit}.bub time{font-size:12px;opacity:.75;margin-left:8px;white-space:nowrap}
-.bub img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:2px 0 4px}
-.q{display:block;border-left:3px solid currentColor;padding-left:8px;margin:2px 0 6px;font-size:14px;opacity:.82;white-space:normal}
-.rx{display:flex;flex-wrap:wrap;gap:4px;margin:-5px 8px 4px;z-index:1}
-.rx span{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1px 7px;font-size:14px}
-#old{display:block;margin:0 auto}
-#rep{display:flex;align-items:center;gap:8px;background:var(--panel);padding:6px 10px 0 18px;font-size:14px}
+.who{font-size:13px;color:var(--soft);margin:0 0 4px 16px}
+.bub{max-width:100%;background:var(--fill);border-radius:22px;padding:9px 16px;overflow-wrap:anywhere;white-space:pre-wrap;cursor:pointer}
+.me .bub{background:var(--mine);color:var(--mineink)}
+.bub a{color:inherit;text-underline-offset:2px}
+.stack>time{display:none;font-size:12px;color:var(--soft);margin:4px 16px 0}.lastg .stack>time{display:block}
+.bub img{display:block;max-width:100%;max-height:340px;border-radius:17px;margin:-4px -11px;max-width:calc(100% + 22px)}.bub img.cap{margin-bottom:8px}
+.q{display:block;border-left:2px solid currentColor;padding-left:10px;margin:2px 0 7px;font-size:14px;opacity:.75;white-space:normal}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin:-7px 10px 2px;z-index:1}
+.rx span{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:1px 8px;font-size:13px}
+#old{align-self:center;flex:none;min-height:44px;font-size:15px}
+#rep{display:flex;align-items:center;gap:8px;padding:2px 10px 0 26px;font-size:14px;color:var(--soft)}
 #rep span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#form{display:flex;align-items:flex-end;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel)}
-#txt{flex:1;min-width:0;resize:none;height:44px;max-height:132px;border-radius:22px;padding:9px 16px;border:1.5px solid var(--line);background:var(--bg);line-height:24px}
-#send{background:var(--mine);color:var(--mineink)}
-.empty{text-align:center;margin:auto;padding:40px 24px;max-width:330px;display:grid;gap:12px;justify-items:center}
-#none{flex:1}
-dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:24px;width:min(400px,calc(100vw - 24px));max-height:85dvh}
-dialog::backdrop{background:#0a0c1c99}
-.box{padding:22px;display:grid;gap:16px}.box h2{font-size:22px}
+#form{display:flex;align-items:flex-end;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom)) 8px}
+#txt{flex:1;min-width:0;resize:none;height:44px;max-height:132px;border-radius:22px;padding:9px 18px;border:1.5px solid transparent;background:var(--fill);line-height:23px}
+#send{background:var(--mine);color:var(--mineink);transition:opacity .15s}
+#txt:placeholder-shown~#send{opacity:.3}
+.empty{text-align:center;margin:auto;padding:32px 24px;width:100%;max-width:340px;display:grid;gap:10px}.empty .btn{width:100%}.empty p{margin-bottom:12px}
+#none{flex:1;place-content:center}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:30px;width:min(400px,calc(100vw - 24px));max-height:85dvh;box-shadow:var(--shade)}
+dialog::backdrop{background:#00000059}
+@media(prefers-color-scheme:dark){dialog{background:#1a1c1f}.rx span{background:#111214}}
+.box{padding:24px;display:grid;gap:18px}.box h2{font-size:21px}
 .row{display:flex;gap:10px}.row .btn{flex:1}
-.emo{display:flex;justify-content:space-between}.emo button{font-size:28px;width:48px;height:48px;border-radius:50%}.emo button[aria-pressed=true]{background:var(--mine)}
-.menu{display:grid}.menu button{text-align:left;min-height:48px;padding:0 8px;border-radius:10px;font-weight:600}.menu button:hover{background:var(--hover)}.red{color:var(--danger)}
-.code{font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-align:center;background:var(--hover);padding:18px 4px;border-radius:14px;user-select:all;-webkit-user-select:all}
-.ppl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ppl li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;width:max-content;max-width:88vw;z-index:9}
-@media(max-width:759px){#app.open #list,#app:not(.open) #chat{display:none}}
-@media(min-width:760px){#list{flex:0 0 340px;border-right:1px solid var(--line)}#back{display:none}#msgs{padding:16px 28px}}
+.emo{display:flex;justify-content:space-between}.emo button{font-size:24px;width:46px;height:46px;padding:0;border-radius:50%}.emo button[aria-pressed=true]{background:var(--press)}
+.menu{display:grid;margin:-6px -10px -8px}.menu button{text-align:left;min-height:50px;padding:0 14px;border-radius:18px}.menu button:active{background:var(--fill)}.red{color:var(--danger)!important}
+.code{font:600 27px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;background:var(--fill);padding:22px 4px;border-radius:22px;user-select:all;-webkit-user-select:all}
+.ppl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ppl li{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--mine);color:var(--mineink);padding:11px 20px;border-radius:22px;font-size:15px;width:max-content;max-width:88vw;z-index:9}
+@media(hover:hover){.ic:hover,.room:hover,.menu button:hover,.emo button:hover{background:var(--fill)}#send:hover{background:var(--mine)}}
+@media(max-width:759px){#app.open #list,#app:not(.open) #chat{display:none}dialog:not(:has(input)){margin-bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media(min-width:760px){#list{flex:0 0 340px;border-right:1px solid var(--line)}#back{display:none}#msgs{padding:16px 28px}#form{padding-left:20px;padding-right:24px}#chead{padding-left:18px;padding-right:16px}}
 </style>
 </head>
 <body>
 <main id="start" hidden><form>
-  <div><h1>Plausch</h1><p class="muted" style="margin-top:10px">Chatten mit deinen Freunden. Rein kommt nur, wer den Code hat.</p></div>
-  <div><label for="nm">Wie heißt du?</label><input class="field" id="nm" maxlength="24" autocomplete="nickname" required></div>
-  <p class="err" role="alert"></p><button class="btn">Los geht’s</button>
+  <div><h1>Chatty</h1><p class="muted" style="margin-top:8px">Privat chatten mit deinen Freunden.</p></div>
+  <div><label for="nm">Dein Name</label><input class="field" id="nm" maxlength="24" autocomplete="nickname" required></div>
+  <p class="err" role="alert"></p><button class="btn">Weiter</button>
 </form></main>
 
 <div id="app" hidden>
-  <div id="demo" hidden>Probemodus: Nachrichten bleiben auf diesem Gerät</div>
+  <div id="demo" hidden>Probemodus, nur auf diesem Gerät</div>
   <div class="cols">
     <section id="list" aria-label="Chats">
-      <header><h1>Plausch</h1><button class="ic" id="me" aria-label="Deinen Namen ändern"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></header>
+      <header><h1>Chats</h1><button class="ic" id="me" aria-label="Deinen Namen ändern"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button><button class="ic" id="plus" aria-label="Chat hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
       <div id="rooms"></div>
-      <div class="acts"><button class="btn" id="new">Neuer Chat</button><button class="btn plain" id="join">Code eingeben</button></div>
     </section>
     <section id="chat" aria-label="Unterhaltung">
-      <div id="none" class="empty"><p class="muted">Wähl links einen Chat aus.</p></div>
+      <div id="none" class="empty"><p class="muted">Kein Chat ausgewählt</p></div>
       <header id="chead" hidden>
         <button class="ic" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button class="ttl" id="info"><b></b><span></span></button>
@@ -125,7 +130,7 @@ dialog::backdrop{background:#0a0c1c99}
 <script src="config.js"></script>
 <script type="module">
 const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
-const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", EMO = ["👍","❤️","😂","😮","😢","🎉"];
+const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", EMO = ["👍","❤️","😂","😮","😢","🙏"];
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in n ? n[k] = v : n.setAttribute(k, v); n.append(...kids.filter(k => k != null)); return n; };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem("plausch." + k)) ?? d; } catch { return d; } };
@@ -137,7 +142,7 @@ class UserError extends Error {}
 /* ---------- Speicher: Firebase ---------- */
 async function fireStore(cfg) {
   const [A, U, F] = await Promise.all(["app", "auth", "firestore"].map(m => import(`${FB}firebase-${m}.js`)));
-  const app = A.initializeApp(cfg), auth = U.getAuth(app);
+  const app = A.initializeApp(cfg, "plausch"), auth = U.getAuth(app);
   const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
   await auth.authStateReady();
   if (!auth.currentUser) await U.signInAnonymously(auth);
@@ -161,7 +166,7 @@ async function fireStore(cfg) {
 function demoStore() {
   const uid = "ich", subs = new Set(), t = Date.now();
   let D = load("demo", null) ?? { PRXBE234: { name: "Probe-Chat", members: { mia: "Mia (Beispiel)" }, messages: [
-    { id: "a", uid: "mia", name: "Mia (Beispiel)", text: "Hey! So sieht ein Chat aus.", at: t - 120000, reactions: { x: "🎉" } },
+    { id: "a", uid: "mia", name: "Mia (Beispiel)", text: "Hey! So sieht ein Chat aus.", at: t - 120000, reactions: { x: "👍" } },
     { id: "b", uid: "mia", name: "Mia (Beispiel)", text: "Tipp auf eine Nachricht, um zu antworten oder zu reagieren.", at: t - 60000, reactions: {} }] } };
   const put = () => { const ok = save("demo", D); subs.forEach(f => f()); if (!ok) throw new UserError("Der Speicher im Probemodus ist voll."); };
   const sub = f => { subs.add(f); queueMicrotask(f); return () => subs.delete(f); };
@@ -192,23 +197,22 @@ const why = e => e instanceof UserError ? e.message
 let tt; const toast = s => { const t = $("#toast"); t.textContent = s; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4000); };
 const oops = e => { console.error(e); toast(why(e)); };
 const run = async f => { try { return await f(); } catch (e) { oops(e); } };
-const color = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return ["#b0304f","#2f5fc4","#1c7a58","#8a46b8","#a8540f","#1f7488","#5c5cc9","#8a6100"][h % 8]; };
-const avatar = (id, name) => { const a = el("span", { className: "av", textContent: [...(name || "?")][0].toUpperCase() }); a.style.background = color(id); a.setAttribute("aria-hidden", "true"); return a; };
+const avatar = name => { const a = el("span", { className: "av", textContent: [...(name || "?")][0].toUpperCase() }); a.setAttribute("aria-hidden", "true"); return a; };
 const unread = c => last[c] && last[c].uid !== S.uid && last[c].at > (seen[c] ?? 0);
 
 /* ---------- Chatliste ---------- */
 function drawRooms() {
   const box = $("#rooms");
-  if (!rooms.length) box.replaceChildren(el("div", { className: "empty" }, el("b", { textContent: "Noch keine Chats" }), el("p", { className: "muted", textContent: "Starte einen neuen Chat und schick deinen Freunden den Code. Oder gib einen Code ein, den du bekommen hast." })));
+  if (!rooms.length) box.replaceChildren(el("div", { className: "empty" }, el("p", { className: "muted", textContent: "Noch keine Chats" }), el("button", { className: "btn", textContent: "Neuer Chat", onclick: startNew }), el("button", { className: "btn plain", textContent: "Code eingeben", onclick: () => askCode() })));
   else box.replaceChildren(...[...rooms].sort((a, b) => (last[b.code]?.at ?? 0) - (last[a.code]?.at ?? 0)).map(r => {
     const m = last[r.code], new_ = unread(r.code);
-    const b = el("button", { className: "room", onclick: () => open(r.code) }, avatar(r.code, r.name),
+    const b = el("button", { className: "room" + (new_ ? " new" : ""), onclick: () => open(r.code) }, avatar(r.name),
       el("span", { className: "mid" }, el("b", { textContent: r.name }), el("span", { className: "last", textContent: m ? `${m.uid === S.uid ? "Du" : m.name}: ${m.text || "Foto"}` : "Noch keine Nachrichten" })),
-      new_ ? el("span", { className: "dot", role: "img", "aria-label": "Neue Nachrichten" }) : null);
+      el("span", { className: "side" }, m ? el("time", { textContent: day(m.at) === "Heute" ? clock(m.at) : day(m.at) === "Gestern" ? "Gestern" : new Date(m.at).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) }) : null, new_ ? el("span", { className: "dot", role: "img", "aria-label": "Neue Nachrichten" }) : null));
     b.setAttribute("aria-current", cur === r.code); return b;
   }));
   const n = rooms.filter(r => unread(r.code)).length;
-  document.title = n ? `(${n}) Plausch` : "Plausch";
+  document.title = n ? `(${n}) Chatty` : "Chatty";
 }
 function watchRooms() {
   for (const c in listOffs) if (!rooms.some(r => r.code === c)) { listOffs[c](); delete listOffs[c]; delete last[c]; }
@@ -236,6 +240,7 @@ function listen() {
   const code = cur; let first = true, off = S.messages(code, limit, m => { if (code !== cur) return; list = m; draw(first); first = false; }, oops);
   const slot = offs[1]; offs[1] = off; slot?.();
 }
+const clock = t => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 const day = t => { const d = new Date(t), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1); const s = x => x.toDateString();
   return s(d) === s(n) ? "Heute" : s(d) === s(y) ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== n.getFullYear() && { year: "numeric" }) }); };
 function rich(text) {
@@ -245,14 +250,14 @@ function bubble(m) {
   const mine = m.uid === S.uid, name = people[m.uid] ?? m.name;
   const b = el("div", { className: "bub", tabIndex: 0, role: "button" });
   if (m.reply) b.append(el("span", { className: "q" }, el("b", { textContent: m.reply.name }), el("br"), m.reply.text));
-  if (typeof m.image === "string" && m.image.startsWith("data:image/jpeg;base64,")) b.append(el("img", { src: m.image, alt: "Foto von " + name, onload: () => { if (stick) bottom(); } }));
-  b.append(...rich(m.text), el("time", { textContent: new Date(m.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) }));
+  if (typeof m.image === "string" && m.image.startsWith("data:image/jpeg;base64,")) b.append(el("img", { className: m.text || m.reply ? "cap" : "", src: m.image, alt: "Foto von " + name, onload: () => { if (stick) bottom(); } }));
+  b.append(...rich(m.text));
   b.onclick = e => { if (!e.target.closest("a")) menu(m); };
   b.onkeydown = e => { if (e.target === b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); menu(m); } };
   const count = {}; Object.values(m.reactions ?? {}).forEach(e => count[e] = (count[e] ?? 0) + 1);
   const rx = Object.keys(count).length ? el("div", { className: "rx" }, ...Object.entries(count).map(([e, n]) => el("span", { textContent: n > 1 ? `${e} ${n}` : e }))) : null;
-  const who = el("div", { className: "who", textContent: name }); who.style.color = `color-mix(in srgb, ${color(m.uid)} 62%, var(--ink))`;
-  return el("div", { className: "m" + (mine ? " me" : "") }, avatar(m.uid, name), el("div", { className: "stack" }, mine ? null : who, b, rx));
+  const who = mine || Object.keys(people).length < 3 ? null : el("div", { className: "who", textContent: name });
+  return el("div", { className: "m" + (mine ? " me" : "") }, el("div", { className: "stack" }, who, b, rx, el("time", { textContent: clock(m.at) })));
 }
 let stick = true; const bottom = () => { const b = $("#msgs"); b.scrollTop = b.scrollHeight; };
 $("#msgs").addEventListener("scroll", () => { const b = $("#msgs"); stick = b.scrollHeight - b.scrollTop - b.clientHeight < 80; });
@@ -262,14 +267,14 @@ function draw(force) {
   list.forEach((m, i) => {
     const p = list[i - 1], n = list[i + 1], newDay = !p || day(p.at) !== day(m.at);
     if (newDay) out.push(el("div", { className: "day", textContent: day(m.at) }));
-    const sig = JSON.stringify([m.at, m.reactions, people[m.uid]]); let o = nodes.get(m.id);
+    const sig = JSON.stringify([m.at, m.reactions, people[m.uid], Object.keys(people).length > 2]); let o = nodes.get(m.id);
     if (o?.sig !== sig) o = { sig, node: bubble(m) };
     const first = newDay || p.uid !== m.uid || m.at - p.at > 3e5, end = !n || n.uid !== m.uid || n.at - m.at > 3e5 || day(n.at) !== day(m.at);
     o.node.classList.toggle("first", first); o.node.classList.toggle("lastg", end);
     const w = o.node.querySelector(".who"); if (w) w.hidden = !first;
     fresh.set(m.id, o); out.push(o.node);
   });
-  if (!list.length) out.push(el("div", { className: "empty" }, el("p", { className: "muted", textContent: "Hier ist noch nichts los. Schreib was oder hol deine Freunde dazu." }), el("button", { className: "btn", textContent: "Freunde einladen", onclick: invite })));
+  if (!list.length) out.push(el("div", { className: "empty" }, el("p", { className: "muted", textContent: "Noch keine Nachrichten" }), el("button", { className: "btn", textContent: "Freunde einladen", onclick: invite })));
   nodes = fresh; box.replaceChildren(...out);
   if (stay) { bottom(); stick = true; } else box.scrollTop = box.scrollHeight - fromEnd;
 }
@@ -311,24 +316,24 @@ function ask(title, label, value, go, act, max) {
   const f = el("form", { className: "box", onsubmit: async e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; ok.disabled = true; err.textContent = ""; try { await act(v); } catch (x) { console.error(x); err.textContent = why(x); } ok.disabled = false; } },
     el("h2", { textContent: title }), el("div", {}, el("label", { htmlFor: "ask", textContent: label }), inp), err,
     el("div", { className: "row" }, el("button", { type: "button", className: "btn plain", textContent: "Abbrechen", onclick: () => D.close() }), ok));
-  D.replaceChildren(f); D.showModal(); inp.focus();
+  D.replaceChildren(f); if (!D.open) D.showModal(); inp.focus();
 }
-$("#new").onclick = () => ask("Neuer Chat", "Wie soll der Chat heißen?", "", "Erstellen", async v => { const r = await S.create(v, me); keep(r); open(r.code); invite(); }, 40);
+const startNew = () => ask("Neuer Chat", "Name des Chats", "", "Erstellen", async v => { const r = await S.create(v, me); keep(r); open(r.code); invite(); }, 40);
 async function enter(v) { const c = cleanCode(v); if (c.length !== 8) throw new UserError("Ein Code hat 8 Zeichen."); const r = await S.join(c, me); keep(r); D.close(); open(c); }
 const askCode = (v = "") => ask("Chat beitreten", "Code oder Einladungslink", v, "Beitreten", enter, 300);
-$("#join").onclick = () => askCode();
+$("#plus").onclick = () => show(el("div", { className: "menu" }, el("button", { textContent: "Neuer Chat", onclick: startNew }), el("button", { textContent: "Code eingeben", onclick: () => askCode() })));
 $("#me").onclick = () => ask("Dein Name", "So sehen dich deine Freunde", me, "Speichern", async v => { await S.rename(rooms.map(r => r.code), v); me = v; save("name", me); D.close(); }, 24);
 const copy = (t, ok) => run(async () => { try { await navigator.clipboard.writeText(t); } catch { throw new UserError("Kopieren ging nicht."); } toast(ok); });
 function invite() {
   const r = rooms.find(x => x.code === cur), link = location.href.split("#")[0] + "#raum=" + r.code;
-  const share = async () => { if (!navigator.share) return copy(link, "Link kopiert"); try { await navigator.share({ title: "Plausch", text: `Komm in den Chat „${r.name}“. Code: ${r.code}`, url: link }); } catch (e) { if (e.name !== "AbortError") copy(link, "Link kopiert"); } };
-  show(el("h2", { textContent: "Freunde einladen" }), el("p", { className: "muted", textContent: S.demo ? "Im Probemodus funktioniert der Code nur auf diesem Gerät." : "Mit diesem Code kommt man in den Chat und sieht auch ältere Nachrichten. Gib ihn nur Leuten, die mitlesen dürfen." }),
+  const share = async () => { if (!navigator.share) return copy(link, "Link kopiert"); try { await navigator.share({ title: "Chatty", text: `Komm in den Chat „${r.name}“. Code: ${r.code}`, url: link }); } catch (e) { if (e.name !== "AbortError") copy(link, "Link kopiert"); } };
+  show(el("h2", { textContent: "Freunde einladen" }), el("p", { className: "muted", textContent: S.demo ? "Im Probemodus funktioniert der Code nur auf diesem Gerät." : "Wer den Code hat, kann alles mitlesen, auch ältere Nachrichten." }),
     el("div", { className: "code", textContent: r.code }), el("div", { className: "row" }, el("button", { className: "btn plain", textContent: "Code kopieren", onclick: () => copy(r.code, "Code kopiert") }), el("button", { className: "btn", textContent: "Link teilen", onclick: share })));
 }
 $("#inv").onclick = invite; $("#back").onclick = () => open(null);
 $("#info").onclick = () => {
   const r = rooms.find(x => x.code === cur);
-  show(el("h2", { textContent: r.name }), el("ul", { className: "ppl" }, ...Object.entries(people).map(([u, n]) => el("li", {}, avatar(u, n), u === S.uid ? n + " (du)" : n))),
+  show(el("h2", { textContent: r.name }), el("ul", { className: "ppl" }, ...Object.entries(people).map(([u, n]) => el("li", {}, avatar(n), u === S.uid ? n + " (du)" : n))),
     el("div", { className: "row" }, el("button", { className: "btn plain red", textContent: "Chat verlassen", onclick: () => show(el("h2", { textContent: "Chat verlassen?" }), el("p", { className: "muted", textContent: "Deine Nachrichten bleiben stehen. Mit dem Code " + r.code + " kommst du wieder rein." }),
       el("div", { className: "row" }, el("button", { className: "btn plain", textContent: "Bleiben", onclick: () => D.close() }), el("button", { className: "btn", textContent: "Verlassen", onclick: () => run(async () => { offs.forEach(f => f()); offs = []; listOffs[r.code]?.(); delete listOffs[r.code]; try { await S.leave(r.code); } catch (e) { watchRooms(); open(r.code); throw e; } rooms = rooms.filter(x => x !== r); save(S.demo ? "demoRooms" : "rooms", rooms); D.close(); open(null); watchRooms(); }) }))) }),
       el("button", { className: "btn", textContent: "Fertig", onclick: () => D.close() })));
@@ -353,7 +358,7 @@ addEventListener("hashchange", () => { if (S && rooms) follow(); });
 $("#start form").onsubmit = async e => {
   e.preventDefault(); const n = $("#nm").value.trim(), b = $("#start .btn"); if (!n) return;
   me = n; save("name", me); b.disabled = true; b.textContent = "Verbinde …"; $("#start .err").textContent = "";
-  try { await begin(); } catch (x) { console.error(x); $("#start .err").textContent = why(x); } b.disabled = false; b.textContent = "Los geht’s";
+  try { await begin(); } catch (x) { console.error(x); $("#start .err").textContent = why(x); } b.disabled = false; b.textContent = "Weiter";
 };
 $("#nm").value = me;
 if (me) begin().catch(e => { console.error(e); $("#start").hidden = false; $("#start .err").textContent = why(e); }); else $("#start").hidden = false;
