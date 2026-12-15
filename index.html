@@ -214,9 +214,20 @@ function drawRooms() {
   const n = rooms.filter(r => unread(r.code)).length;
   document.title = n ? `(${n}) Chatty` : "Chatty";
 }
+// Kennt Firebase dieses Gerät im Chat noch nicht (neue Anmeldung), tritt es mit dem gespeicherten Code einmal neu bei.
+const heal = {};
+function denied(code, e) {
+  if (e?.code !== "permission-denied" || heal[code] === "fertig") return cur === code ? oops(e) : console.error(code, e);
+  if (heal[code]) return;
+  heal[code] = "läuft";
+  S.join(code, me).then(() => {
+    heal[code] = "fertig"; listOffs[code]?.(); delete listOffs[code]; watchRooms();
+    if (cur === code) { const t = $("#txt").value; open(code); $("#txt").value = t; grow(); }
+  }, x => { heal[code] = "fertig"; if (cur === code) oops(x); else console.error(code, x); });
+}
 function watchRooms() {
   for (const c in listOffs) if (!rooms.some(r => r.code === c)) { listOffs[c](); delete listOffs[c]; delete last[c]; }
-  for (const { code } of rooms) listOffs[code] ??= S.messages(code, 1, m => { last[code] = m[0]; markSeen(); drawRooms(); }, e => console.error(code, e));
+  for (const { code } of rooms) listOffs[code] ??= S.messages(code, 1, m => { last[code] = m[0]; markSeen(); drawRooms(); }, e => denied(code, e));
 }
 const keep = r => { if (!rooms.some(x => x.code === r.code)) rooms.push(r); save(S.demo ? "demoRooms" : "rooms", rooms); watchRooms(); drawRooms(); };
 function markSeen() { if (cur && !document.hidden && last[cur]) { seen[cur] = Math.max(seen[cur] ?? 0, last[cur].at); save("seen", seen); } }
@@ -231,13 +242,13 @@ function open(code) {
   $("#msgs").replaceChildren(); $("#txt").value = ""; grow();
   if (r) {
     $("#info b").textContent = r.name; $("#info span").textContent = "";
-    offs.push(S.members(code, p => { people = p; $("#info span").textContent = Object.entries(p).map(([u, n]) => u === S.uid ? "Du" : n).join(", "); draw(); }, oops));
+    offs.push(S.members(code, p => { people = p; $("#info span").textContent = Object.entries(p).map(([u, n]) => u === S.uid ? "Du" : n).join(", "); draw(); }, e => denied(code, e)));
     listen(); markSeen();
   }
   drawRooms();
 }
 function listen() {
-  const code = cur; let first = true, off = S.messages(code, limit, m => { if (code !== cur) return; list = m; draw(first); first = false; }, oops);
+  const code = cur; let first = true, off = S.messages(code, limit, m => { if (code !== cur) return; list = m; draw(first); first = false; }, e => denied(code, e));
   const slot = offs[1]; offs[1] = off; slot?.();
 }
 const clock = t => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
