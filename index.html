@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plausch</title>
+<meta name="description" content="Privater Chat für dich und deine Freunde">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plausch">
+<meta name="theme-color" content="#f0f2f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14162a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f0f2f8;--panel:#fff;--ink:#1b1f3b;--soft:#5c6180;--line:#dde0ec;--mine:#ffd23f;--mineink:#1b1f3b;--theirs:#fff;--danger:#b3263a;--hover:#e6e9f4}
+@media(prefers-color-scheme:dark){:root{--bg:#14162a;--panel:#1c1f38;--ink:#eef0fb;--soft:#a3a8c8;--line:#30345a;--mine:#ffd23f;--theirs:#282c4e;--danger:#ff8c9b;--hover:#282c4e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #5b7cff;outline-offset:2px}
+h1,h2,p{margin:0}
+.btn{min-height:48px;padding:0 12px;white-space:nowrap;border-radius:24px;background:var(--mine);color:var(--mineink);font-weight:700}
+.btn.plain{background:var(--hover);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic:hover{background:var(--hover)}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.field{display:block;width:100%;min-height:48px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+label{display:block;font-weight:600;margin-bottom:6px}
+.err{color:var(--danger);font-size:15px}.err:empty{display:none}
+.muted{color:var(--soft);font-size:15px}
+#start{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px}
+#start form{width:100%;max-width:360px;display:grid;gap:18px}
+#start h1{font-size:44px;line-height:1;letter-spacing:-.03em}
+#app{position:fixed;left:0;right:0;top:0;height:100dvh;display:flex;flex-direction:column}
+#demo{background:var(--ink);color:var(--bg);font-size:14px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+#demo:not([hidden])~.cols header{padding-top:8px}
+.cols{flex:1;min-height:0;display:flex}
+#list,#chat{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
+header{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+#list header h1{flex:1;font-size:26px;letter-spacing:-.02em;padding-left:8px}
+#rooms{flex:1;overflow:auto;padding:8px}
+.room{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:16px}
+.room:hover,.room[aria-current=true]{background:var(--hover)}
+.room b,.room span.last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room .mid{flex:1;min-width:0}.last{color:var(--soft);font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mine);box-shadow:0 0 0 2px var(--ink);flex:none;margin-right:4px}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;width:32px;height:32px;font-size:14px}
+.room .av{width:48px;height:48px;font-size:19px;border-radius:17px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+#chat .ttl{flex:1;min-width:0;text-align:left;padding:4px;border-radius:10px;min-height:44px}
+.ttl b,.ttl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.ttl span{font-size:14px;color:var(--soft)}
+#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+.day{text-align:center;color:var(--soft);font-size:14px;font-weight:600;margin:18px 0 10px}
+.m{display:flex;gap:8px;align-items:flex-end;margin-top:2px;max-width:min(86%,620px)}
+.m.first{margin-top:12px}.m .av{visibility:hidden}.m.lastg .av{visibility:visible}
+.m.me{margin-left:auto;flex-direction:row-reverse}.m.me .av{display:none}
+.stack{min-width:0;display:flex;flex-direction:column;align-items:flex-start}.me .stack{align-items:flex-end}
+.who{font-size:14px;font-weight:700;margin:0 0 3px 12px}
+.bub{max-width:100%;background:var(--theirs);border-radius:20px;padding:8px 13px;overflow-wrap:anywhere;white-space:pre-wrap;cursor:pointer;text-align:left}
+.lastg .bub{border-bottom-left-radius:6px}.me .bub{background:var(--mine);color:var(--mineink)}.me.lastg .bub{border-radius:20px 20px 6px 20px}
+.bub a{color:inherit}.bub time{font-size:12px;opacity:.75;margin-left:8px;white-space:nowrap}
+.bub img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:2px 0 4px}
+.q{display:block;border-left:3px solid currentColor;padding-left:8px;margin:2px 0 6px;font-size:14px;opacity:.82;white-space:normal}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin:-5px 8px 4px;z-index:1}
+.rx span{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1px 7px;font-size:14px}
+#old{display:block;margin:0 auto}
+#rep{display:flex;align-items:center;gap:8px;background:var(--panel);padding:6px 10px 0 18px;font-size:14px}
+#rep span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#form{display:flex;align-items:flex-end;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel)}
+#txt{flex:1;min-width:0;resize:none;height:44px;max-height:132px;border-radius:22px;padding:9px 16px;border:1.5px solid var(--line);background:var(--bg);line-height:24px}
+#send{background:var(--mine);color:var(--mineink)}
+.empty{text-align:center;margin:auto;padding:40px 24px;max-width:330px;display:grid;gap:12px;justify-items:center}
+#none{flex:1}
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:24px;width:min(400px,calc(100vw - 24px));max-height:85dvh}
+dialog::backdrop{background:#0a0c1c99}
+.box{padding:22px;display:grid;gap:16px}.box h2{font-size:22px}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.emo{display:flex;justify-content:space-between}.emo button{font-size:28px;width:48px;height:48px;border-radius:50%}.emo button[aria-pressed=true]{background:var(--mine)}
+.menu{display:grid}.menu button{text-align:left;min-height:48px;padding:0 8px;border-radius:10px;font-weight:600}.menu button:hover{background:var(--hover)}.red{color:var(--danger)}
+.code{font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-align:center;background:var(--hover);padding:18px 4px;border-radius:14px;user-select:all;-webkit-user-select:all}
+.ppl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ppl li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;width:max-content;max-width:88vw;z-index:9}
+@media(max-width:759px){#app.open #list,#app:not(.open) #chat{display:none}}
+@media(min-width:760px){#list{flex:0 0 340px;border-right:1px solid var(--line)}#back{display:none}#msgs{padding:16px 28px}}
+</style>
+</head>
+<body>
+<main id="start" hidden><form>
+  <div><h1>Plausch</h1><p class="muted" style="margin-top:10px">Chatten mit deinen Freunden. Rein kommt nur, wer den Code hat.</p></div>
+  <div><label for="nm">Wie heißt du?</label><input class="field" id="nm" maxlength="24" autocomplete="nickname" required></div>
+  <p class="err" role="alert"></p><button class="btn">Los geht’s</button>
+</form></main>
+
+<div id="app" hidden>
+  <div id="demo" hidden>Probemodus: Nachrichten bleiben auf diesem Gerät</div>
+  <div class="cols">
+    <section id="list" aria-label="Chats">
+      <header><h1>Plausch</h1><button class="ic" id="me" aria-label="Deinen Namen ändern"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></header>
+      <div id="rooms"></div>
+      <div class="acts"><button class="btn" id="new">Neuer Chat</button><button class="btn plain" id="join">Code eingeben</button></div>
+    </section>
+    <section id="chat" aria-label="Unterhaltung">
+      <div id="none" class="empty"><p class="muted">Wähl links einen Chat aus.</p></div>
+      <header id="chead" hidden>
+        <button class="ic" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="ttl" id="info"><b></b><span></span></button>
+        <button class="ic" id="inv" aria-label="Freunde einladen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-5 3-7 7-7s6.400 2 7 7M19 7v6M16 10h6"/></svg></button>
+      </header>
+      <div id="msgs" hidden></div>
+      <div id="rep" hidden><span></span><button class="ic" aria-label="Antwort verwerfen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <form id="form" hidden>
+        <button type="button" class="ic" id="pic" aria-label="Foto senden"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="M4 18l5-4 3 2 4-5 5 5"/></svg></button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <textarea id="txt" rows="1" maxlength="2000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
+        <button class="ic" id="send" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+      </form>
+    </section>
+  </div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script type="module">
+const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
+const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", EMO = ["👍","❤️","😂","😮","😢","🎉"];
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in n ? n[k] = v : n.setAttribute(k, v); n.append(...kids.filter(k => k != null)); return n; };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem("plausch." + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem("plausch." + k, JSON.stringify(v)); return true; } catch { return false; } };
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => ABC[b % 32]).join("");
+const cleanCode = s => (s.match(/raum=([\w-]+)/i)?.[1] ?? s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+class UserError extends Error {}
+
+/* ---------- Speicher: Firebase ---------- */
+async function fireStore(cfg) {
+  const [A, U, F] = await Promise.all(["app", "auth", "firestore"].map(m => import(`${FB}firebase-${m}.js`)));
+  const app = A.initializeApp(cfg), auth = U.getAuth(app);
+  const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+  await auth.authStateReady();
+  if (!auth.currentUser) await U.signInAnonymously(auth);
+  const uid = auth.currentUser.uid;
+  const room = c => F.doc(db, "rooms", c), mem = (c, u = uid) => F.doc(db, "rooms", c, "members", u), msgs = c => F.collection(db, "rooms", c, "messages");
+  return {
+    uid,
+    async create(name, my) { const c = newCode(); await F.setDoc(room(c), { name, owner: uid, at: F.serverTimestamp() }); await F.setDoc(mem(c), { name: my }); return { code: c, name }; },
+    async join(c, my) { const s = await F.getDoc(room(c)); if (!s.exists()) throw new UserError("Diesen Code gibt es nicht. Prüf ihn nochmal."); await F.setDoc(mem(c), { name: my }); return { code: c, name: s.data().name }; },
+    leave: c => F.deleteDoc(mem(c)),
+    rename: (codes, my) => Promise.all(codes.map(c => F.setDoc(mem(c), { name: my }))),
+    members: (c, cb, bad) => F.onSnapshot(F.collection(db, "rooms", c, "members"), s => cb(Object.fromEntries(s.docs.map(d => [d.id, d.data().name]))), bad),
+    messages: (c, n, cb, bad) => F.onSnapshot(F.query(msgs(c), F.orderBy("at", "desc"), F.limit(n)), s => cb(s.docs.map(d => { const x = d.data({ serverTimestamps: "estimate" }); return { ...x, id: d.id, at: x.at.toMillis() }; }).reverse()), bad),
+    send: (c, m) => F.addDoc(msgs(c), { ...m, uid, at: F.serverTimestamp(), reactions: {} }),
+    remove: (c, id) => F.deleteDoc(F.doc(msgs(c), id)),
+    react: (c, id, e) => F.updateDoc(F.doc(msgs(c), id), new F.FieldPath("reactions", uid), e ?? F.deleteField()),
+  };
+}
+
+/* ---------- Speicher: Probemodus (nur dieses Gerät) ---------- */
+function demoStore() {
+  const uid = "ich", subs = new Set(), t = Date.now();
+  let D = load("demo", null) ?? { PRXBE234: { name: "Probe-Chat", members: { mia: "Mia (Beispiel)" }, messages: [
+    { id: "a", uid: "mia", name: "Mia (Beispiel)", text: "Hey! So sieht ein Chat aus.", at: t - 120000, reactions: { x: "🎉" } },
+    { id: "b", uid: "mia", name: "Mia (Beispiel)", text: "Tipp auf eine Nachricht, um zu antworten oder zu reagieren.", at: t - 60000, reactions: {} }] } };
+  const put = () => { const ok = save("demo", D); subs.forEach(f => f()); if (!ok) throw new UserError("Der Speicher im Probemodus ist voll."); };
+  const sub = f => { subs.add(f); queueMicrotask(f); return () => subs.delete(f); };
+  addEventListener("storage", e => { if (e.key === "plausch.demo") { D = load("demo", D); subs.forEach(f => f()); } });
+  return {
+    uid, demo: true, seed: { code: "PRXBE234", name: "Probe-Chat" },
+    async create(name, my) { const c = newCode(); D[c] = { name, members: { [uid]: my }, messages: [] }; put(); return { code: c, name }; },
+    async join(c, my) { if (!D[c]) throw new UserError("Im Probemodus gehen nur Codes von diesem Gerät."); D[c].members[uid] = my; put(); return { code: c, name: D[c].name }; },
+    async leave(c) { delete D[c]?.members[uid]; put(); },
+    async rename(cs, my) { cs.forEach(c => D[c] && (D[c].members[uid] = my)); put(); },
+    members: (c, cb) => sub(() => cb({ ...D[c]?.members })),
+    messages: (c, n, cb) => sub(() => cb(structuredClone(D[c]?.messages.slice(-n) ?? []))),
+    async send(c, m) { D[c].messages.push({ ...m, uid, id: crypto.randomUUID(), at: Date.now(), reactions: {} }); put(); },
+    async remove(c, id) { D[c].messages = D[c].messages.filter(m => m.id !== id); put(); },
+    async react(c, id, e) { const r = D[c].messages.find(m => m.id === id)?.reactions; if (r) { e ? r[uid] = e : delete r[uid]; put(); } },
+  };
+}
+
+/* ---------- Zustand ---------- */
+const PAGE = 60;
+let S, me = load("name", ""), rooms = null, seen = load("seen", {}), last = {}, cur = null, people = {}, list = [], limit = PAGE, reply = null, offs = [], nodes = new Map();
+const listOffs = {};
+const why = e => e instanceof UserError ? e.message
+  : ({ "permission-denied": "Firebase lehnt das ab. Sind die Regeln aus firestore.rules veröffentlicht?", "unavailable": "Keine Verbindung. Versuch es gleich nochmal.",
+      "auth/admin-restricted-operation": "In Firebase ist die anonyme Anmeldung noch aus (README, Schritt 2).", "auth/operation-not-allowed": "In Firebase ist die anonyme Anmeldung noch aus (README, Schritt 2).",
+      "auth/configuration-not-found": "In Firebase ist „Authentication“ noch nicht gestartet (README, Schritt 2).", "auth/network-request-failed": "Keine Internetverbindung.",
+      "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "Der apiKey in config.js stimmt nicht." })[e?.code] ?? "Das hat nicht geklappt. " + (e?.code ?? e?.message ?? "");
+let tt; const toast = s => { const t = $("#toast"); t.textContent = s; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4000); };
+const oops = e => { console.error(e); toast(why(e)); };
+const run = async f => { try { return await f(); } catch (e) { oops(e); } };
+const color = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return ["#b0304f","#2f5fc4","#1c7a58","#8a46b8","#a8540f","#1f7488","#5c5cc9","#8a6100"][h % 8]; };
+const avatar = (id, name) => { const a = el("span", { className: "av", textContent: [...(name || "?")][0].toUpperCase() }); a.style.background = color(id); a.setAttribute("aria-hidden", "true"); return a; };
+const unread = c => last[c] && last[c].uid !== S.uid && last[c].at > (seen[c] ?? 0);
+
+/* ---------- Chatliste ---------- */
+function drawRooms() {
+  const box = $("#rooms");
+  if (!rooms.length) box.replaceChildren(el("div", { className: "empty" }, el("b", { textContent: "Noch keine Chats" }), el("p", { className: "muted", textContent: "Starte einen neuen Chat und schick deinen Freunden den Code. Oder gib einen Code ein, den du bekommen hast." })));
+  else box.replaceChildren(...[...rooms].sort((a, b) => (last[b.code]?.at ?? 0) - (last[a.code]?.at ?? 0)).map(r => {
+    const m = last[r.code], new_ = unread(r.code);
+    const b = el("button", { className: "room", onclick: () => open(r.code) }, avatar(r.code, r.name),
+      el("span", { className: "mid" }, el("b", { textContent: r.name }), el("span", { className: "last", textContent: m ? `${m.uid === S.uid ? "Du" : m.name}: ${m.text || "Foto"}` : "Noch keine Nachrichten" })),
+      new_ ? el("span", { className: "dot", role: "img", "aria-label": "Neue Nachrichten" }) : null);
+    b.setAttribute("aria-current", cur === r.code); return b;
+  }));
+  const n = rooms.filter(r => unread(r.code)).length;
+  document.title = n ? `(${n}) Plausch` : "Plausch";
+}
+function watchRooms() {
+  for (const c in listOffs) if (!rooms.some(r => r.code === c)) { listOffs[c](); delete listOffs[c]; delete last[c]; }
+  for (const { code } of rooms) listOffs[code] ??= S.messages(code, 1, m => { last[code] = m[0]; markSeen(); drawRooms(); }, e => console.error(code, e));
+}
+const keep = r => { if (!rooms.some(x => x.code === r.code)) rooms.push(r); save(S.demo ? "demoRooms" : "rooms", rooms); watchRooms(); drawRooms(); };
+function markSeen() { if (cur && !document.hidden && last[cur]) { seen[cur] = Math.max(seen[cur] ?? 0, last[cur].at); save("seen", seen); } }
+document.addEventListener("visibilitychange", () => { if (S && rooms) { markSeen(); drawRooms(); } });
+
+/* ---------- Unterhaltung ---------- */
+function open(code) {
+  offs.forEach(f => f()); offs = []; nodes.clear(); cur = code; people = {}; list = []; limit = PAGE; setReply(null);
+  const r = rooms.find(x => x.code === code);
+  $("#app").classList.toggle("open", !!r);
+  for (const s of ["#chead", "#msgs", "#form"]) $(s).hidden = !r; $("#none").hidden = !!r;
+  $("#msgs").replaceChildren(); $("#txt").value = ""; grow();
+  if (r) {
+    $("#info b").textContent = r.name; $("#info span").textContent = "";
+    offs.push(S.members(code, p => { people = p; $("#info span").textContent = Object.entries(p).map(([u, n]) => u === S.uid ? "Du" : n).join(", "); draw(); }, oops));
+    listen(); markSeen();
+  }
+  drawRooms();
+}
+function listen() {
+  const code = cur; let first = true, off = S.messages(code, limit, m => { if (code !== cur) return; list = m; draw(first); first = false; }, oops);
+  const slot = offs[1]; offs[1] = off; slot?.();
+}
+const day = t => { const d = new Date(t), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1); const s = x => x.toDateString();
+  return s(d) === s(n) ? "Heute" : s(d) === s(y) ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== n.getFullYear() && { year: "numeric" }) }); };
+function rich(text) {
+  return text.split(/(https?:\/\/[^\s<>"]+)/g).map((p, i) => i % 2 ? el("a", { href: p, target: "_blank", rel: "noopener noreferrer", textContent: p }) : p);
+}
+function bubble(m) {
+  const mine = m.uid === S.uid, name = people[m.uid] ?? m.name;
+  const b = el("div", { className: "bub", tabIndex: 0, role: "button" });
+  if (m.reply) b.append(el("span", { className: "q" }, el("b", { textContent: m.reply.name }), el("br"), m.reply.text));
+  if (typeof m.image === "string" && m.image.startsWith("data:image/jpeg;base64,")) b.append(el("img", { src: m.image, alt: "Foto von " + name, onload: () => { if (stick) bottom(); } }));
+  b.append(...rich(m.text), el("time", { textContent: new Date(m.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) }));
+  b.onclick = e => { if (!e.target.closest("a")) menu(m); };
+  b.onkeydown = e => { if (e.target === b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); menu(m); } };
+  const count = {}; Object.values(m.reactions ?? {}).forEach(e => count[e] = (count[e] ?? 0) + 1);
+  const rx = Object.keys(count).length ? el("div", { className: "rx" }, ...Object.entries(count).map(([e, n]) => el("span", { textContent: n > 1 ? `${e} ${n}` : e }))) : null;
+  const who = el("div", { className: "who", textContent: name }); who.style.color = `color-mix(in srgb, ${color(m.uid)} 62%, var(--ink))`;
+  return el("div", { className: "m" + (mine ? " me" : "") }, avatar(m.uid, name), el("div", { className: "stack" }, mine ? null : who, b, rx));
+}
+let stick = true; const bottom = () => { const b = $("#msgs"); b.scrollTop = b.scrollHeight; };
+$("#msgs").addEventListener("scroll", () => { const b = $("#msgs"); stick = b.scrollHeight - b.scrollTop - b.clientHeight < 80; });
+function draw(force) {
+  const box = $("#msgs"), out = [], fresh = new Map(), fromEnd = box.scrollHeight - box.scrollTop, stay = stick || force === true && limit === PAGE;
+  if (list.length >= limit) out.push(el("button", { id: "old", className: "btn plain", textContent: "Ältere laden", onclick: () => { limit += PAGE; stick = false; listen(); } }));
+  list.forEach((m, i) => {
+    const p = list[i - 1], n = list[i + 1], newDay = !p || day(p.at) !== day(m.at);
+    if (newDay) out.push(el("div", { className: "day", textContent: day(m.at) }));
+    const sig = JSON.stringify([m.at, m.reactions, people[m.uid]]); let o = nodes.get(m.id);
+    if (o?.sig !== sig) o = { sig, node: bubble(m) };
+    const first = newDay || p.uid !== m.uid || m.at - p.at > 3e5, end = !n || n.uid !== m.uid || n.at - m.at > 3e5 || day(n.at) !== day(m.at);
+    o.node.classList.toggle("first", first); o.node.classList.toggle("lastg", end);
+    const w = o.node.querySelector(".who"); if (w) w.hidden = !first;
+    fresh.set(m.id, o); out.push(o.node);
+  });
+  if (!list.length) out.push(el("div", { className: "empty" }, el("p", { className: "muted", textContent: "Hier ist noch nichts los. Schreib was oder hol deine Freunde dazu." }), el("button", { className: "btn", textContent: "Freunde einladen", onclick: invite })));
+  nodes = fresh; box.replaceChildren(...out);
+  if (stay) { bottom(); stick = true; } else box.scrollTop = box.scrollHeight - fromEnd;
+}
+function setReply(m) { reply = m && { name: (people[m.uid] ?? m.name).slice(0, 24), text: [...(m.text || "Foto")].slice(0, 70).join("") }; $("#rep").hidden = !m; if (m) { $("#rep span").textContent = `Antwort an ${reply.name}: ${reply.text}`; $("#txt").focus(); } }
+$("#rep button").onclick = () => setReply(null);
+const grow = () => { const t = $("#txt"); t.style.height = "44px"; if (t.scrollHeight > 46) t.style.height = Math.min(t.scrollHeight + 3, 132) + "px"; };
+$("#txt").oninput = grow;
+$("#txt").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("#form").requestSubmit(); } };
+$("#send").onpointerdown = e => e.preventDefault(); // Tastatur bleibt offen
+function post(extra) {
+  const text = $("#txt").value.trim(); if (!text && !extra) return;
+  const m = { name: me, text, ...(reply && { reply }), ...extra }, code = cur;
+  $("#txt").value = ""; grow(); setReply(null); stick = true;
+  S.send(code, m).catch(e => { oops(e); if (cur === code && !$("#txt").value) { $("#txt").value = text; grow(); } });
+}
+$("#form").onsubmit = e => { e.preventDefault(); post(); };
+$("#pic").onclick = () => $("#file").click();
+$("#file").onchange = async e => {
+  const f = e.target.files[0], code = cur; e.target.value = ""; if (!f) return;
+  const url = URL.createObjectURL(f);
+  try {
+    const im = new Image(); im.src = url;
+    try { await im.decode(); } catch { throw new UserError("Dieses Bild kann der Browser nicht öffnen."); }
+    let side = 1280, q = .78, data;
+    do {
+      const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = el("canvas", { width: Math.max(1, Math.round(im.naturalWidth * k)), height: Math.max(1, Math.round(im.naturalHeight * k)) });
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      data = c.toDataURL("image/jpeg", q); side *= .8; q = Math.max(.5, q - .06);
+    } while (data.length > 400000 && side > 200);
+    if (cur === code) post({ image: data });
+  } catch (x) { oops(x); } finally { URL.revokeObjectURL(url); }
+};
+
+/* ---------- Fenster ---------- */
+const D = $("#dlg"); D.onclick = e => { if (e.target === D) D.close(); };
+const show = (...k) => { D.replaceChildren(el("div", { className: "box" }, ...k)); if (!D.open) D.showModal(); };
+function ask(title, label, value, go, act, max) {
+  const inp = el("input", { className: "field", id: "ask", value, maxLength: max, required: true, autocomplete: "off" }), err = el("p", { className: "err", role: "alert" }), ok = el("button", { className: "btn", textContent: go });
+  const f = el("form", { className: "box", onsubmit: async e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; ok.disabled = true; err.textContent = ""; try { await act(v); } catch (x) { console.error(x); err.textContent = why(x); } ok.disabled = false; } },
+    el("h2", { textContent: title }), el("div", {}, el("label", { htmlFor: "ask", textContent: label }), inp), err,
+    el("div", { className: "row" }, el("button", { type: "button", className: "btn plain", textContent: "Abbrechen", onclick: () => D.close() }), ok));
+  D.replaceChildren(f); D.showModal(); inp.focus();
+}
+$("#new").onclick = () => ask("Neuer Chat", "Wie soll der Chat heißen?", "", "Erstellen", async v => { const r = await S.create(v, me); keep(r); open(r.code); invite(); }, 40);
+async function enter(v) { const c = cleanCode(v); if (c.length !== 8) throw new UserError("Ein Code hat 8 Zeichen."); const r = await S.join(c, me); keep(r); D.close(); open(c); }
+const askCode = (v = "") => ask("Chat beitreten", "Code oder Einladungslink", v, "Beitreten", enter, 300);
+$("#join").onclick = () => askCode();
+$("#me").onclick = () => ask("Dein Name", "So sehen dich deine Freunde", me, "Speichern", async v => { await S.rename(rooms.map(r => r.code), v); me = v; save("name", me); D.close(); }, 24);
+const copy = (t, ok) => run(async () => { try { await navigator.clipboard.writeText(t); } catch { throw new UserError("Kopieren ging nicht."); } toast(ok); });
+function invite() {
+  const r = rooms.find(x => x.code === cur), link = location.href.split("#")[0] + "#raum=" + r.code;
+  const share = async () => { if (!navigator.share) return copy(link, "Link kopiert"); try { await navigator.share({ title: "Plausch", text: `Komm in den Chat „${r.name}“. Code: ${r.code}`, url: link }); } catch (e) { if (e.name !== "AbortError") copy(link, "Link kopiert"); } };
+  show(el("h2", { textContent: "Freunde einladen" }), el("p", { className: "muted", textContent: S.demo ? "Im Probemodus funktioniert der Code nur auf diesem Gerät." : "Mit diesem Code kommt man in den Chat und sieht auch ältere Nachrichten. Gib ihn nur Leuten, die mitlesen dürfen." }),
+    el("div", { className: "code", textContent: r.code }), el("div", { className: "row" }, el("button", { className: "btn plain", textContent: "Code kopieren", onclick: () => copy(r.code, "Code kopiert") }), el("button", { className: "btn", textContent: "Link teilen", onclick: share })));
+}
+$("#inv").onclick = invite; $("#back").onclick = () => open(null);
+$("#info").onclick = () => {
+  const r = rooms.find(x => x.code === cur);
+  show(el("h2", { textContent: r.name }), el("ul", { className: "ppl" }, ...Object.entries(people).map(([u, n]) => el("li", {}, avatar(u, n), u === S.uid ? n + " (du)" : n))),
+    el("div", { className: "row" }, el("button", { className: "btn plain red", textContent: "Chat verlassen", onclick: () => show(el("h2", { textContent: "Chat verlassen?" }), el("p", { className: "muted", textContent: "Deine Nachrichten bleiben stehen. Mit dem Code " + r.code + " kommst du wieder rein." }),
+      el("div", { className: "row" }, el("button", { className: "btn plain", textContent: "Bleiben", onclick: () => D.close() }), el("button", { className: "btn", textContent: "Verlassen", onclick: () => run(async () => { offs.forEach(f => f()); offs = []; listOffs[r.code]?.(); delete listOffs[r.code]; try { await S.leave(r.code); } catch (e) { watchRooms(); open(r.code); throw e; } rooms = rooms.filter(x => x !== r); save(S.demo ? "demoRooms" : "rooms", rooms); D.close(); open(null); watchRooms(); }) }))) }),
+      el("button", { className: "btn", textContent: "Fertig", onclick: () => D.close() })));
+};
+function menu(m) {
+  const code = cur, mine = m.reactions?.[S.uid], act = f => () => { D.close(); run(f); };
+  show(el("div", { className: "emo" }, ...EMO.map(e => { const b = el("button", { textContent: e, "aria-label": "Reaktion " + e, onclick: act(() => S.react(code, m.id, mine === e ? null : e)) }); b.setAttribute("aria-pressed", mine === e); return b; })),
+    el("div", { className: "menu" }, el("button", { textContent: "Antworten", onclick: act(() => setReply(m)) }), m.text ? el("button", { textContent: "Text kopieren", onclick: act(() => copy(m.text, "Kopiert")) }) : null,
+      m.uid === S.uid ? el("button", { className: "red", textContent: "Für alle löschen", onclick: act(() => S.remove(code, m.id)) }) : null));
+}
+
+/* ---------- Start ---------- */
+if (window.visualViewport) { const fit = () => { const a = $("#app"), v = visualViewport; a.style.height = v.height + "px"; a.style.top = v.offsetTop + "px"; if (stick) bottom(); }; visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); }
+const invited = () => { const c = location.hash.match(/raum=([\w-]+)/i)?.[1]; if (c) history.replaceState(null, "", location.pathname + location.search); return c && cleanCode(c); };
+async function begin() {
+  if (!S) { S = window.FIREBASE_CONFIG?.apiKey ? await fireStore(window.FIREBASE_CONFIG) : demoStore(); }
+  if (S.demo) { rooms = load("demoRooms", null) ?? [S.seed]; const o = S.join; if (rooms.some(r => r.code === S.seed.code)) await o(S.seed.code, me).catch(() => {}); } else rooms = load("rooms", null) ?? [];
+  $("#start").hidden = true; $("#app").hidden = false; $("#demo").hidden = !S.demo; watchRooms(); open(null); follow();
+}
+function follow() { const c = invited(); if (!c) return; rooms.some(r => r.code === c) ? open(c) : askCode(c); }
+addEventListener("hashchange", () => { if (S && rooms) follow(); });
+$("#start form").onsubmit = async e => {
+  e.preventDefault(); const n = $("#nm").value.trim(), b = $("#start .btn"); if (!n) return;
+  me = n; save("name", me); b.disabled = true; b.textContent = "Verbinde …"; $("#start .err").textContent = "";
+  try { await begin(); } catch (x) { console.error(x); $("#start .err").textContent = why(x); } b.disabled = false; b.textContent = "Los geht’s";
+};
+$("#nm").value = me;
+if (me) begin().catch(e => { console.error(e); $("#start").hidden = false; $("#start .err").textContent = why(e); }); else $("#start").hidden = false;
+</script>
+</body>
+</html>
